@@ -57,6 +57,20 @@ class DefaultContractTest(unittest.TestCase):
         self.assertNotIn("tests.pass", names)
         self.assertIn("tests.integrity", names)
 
+    def test_a_python_test_dir_without_a_runner_omits_the_suite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tests").mkdir()
+            (root / "tests" / "test_x.py").write_text("def test_x(): pass\n", encoding="utf-8")
+            from unittest.mock import patch
+
+            with patch("importlib.util.find_spec", return_value=None):
+                contract = default_contract(root)
+        names = {spec["name"] for spec in contract["verifiers"]}
+        # unittest discovery cannot import this directory; pytest may not be
+        # installed. Do not invent a command that is guaranteed to fail.
+        self.assertNotIn("tests.pass", names)
+
 
 class ZeroConfigCheckTest(unittest.TestCase):
     def setUp(self):

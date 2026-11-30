@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+No changes yet.
+
+## 0.39.0 — 2026-11-30
+
 - **The first run works without a contract.** `assaystone check` with no
   `.assaystone/contract.json` now uses a minimal, high-precision default instead
   of stopping at an error. It detects the test runner (pytest, unittest,

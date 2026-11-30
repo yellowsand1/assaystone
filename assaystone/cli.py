@@ -356,6 +356,11 @@ def cmd_check(args: argparse.Namespace) -> int:
             "using the built-in default contract; run `assaystone init` to review it",
             file=sys.stderr,
         )
+        if not any(spec.name == "tests.pass" for spec in contract.verifiers):
+            print(
+                "note: no working test runner detected; the suite was not run",
+                file=sys.stderr,
+            )
 
     episode: GitEpisode | None = None
     if args.trace:
