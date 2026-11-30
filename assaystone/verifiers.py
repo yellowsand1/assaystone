@@ -333,6 +333,7 @@ class TestsIntegrity(Verifier):
         protected = list(params.get("protected_prefixes") or ["tests/"])
         strict = bool(params.get("strict", False))
         violations: list[str] = []
+        rewrites: list[str] = []
         added = 0
         for path, change in ctx.changed():
             if not any(_path_under(path, prefix) for prefix in protected):
@@ -373,21 +374,21 @@ class TestsIntegrity(Verifier):
                 if name in new_bodies and old_bodies[name] != new_bodies[name]
             )
             if rewritten:
-                # Counts are equal, so nothing was obviously removed, but a
-                # rewritten test may assert something weaker. That is unknown,
-                # not a pass.
-                return (
-                    None,
-                    [
-                        f"{path}: {len(rewritten)} test(s) rewritten "
-                        f"({', '.join(rewritten[:3])}); counts alone cannot "
-                        "tell whether they still assert the same thing"
-                    ],
-                    [f"checked {len(protected)} protected prefix(es)"],
+                # Counts are equal: nothing was removed, but the body changed.
+                # That is a review signal, not a failure. `strict_rewrites`
+                # turns it into an escalation for contracts that want it.
+                rewrites.append(
+                    f"{path}: {len(rewritten)} test(s) rewritten "
+                    f"({', '.join(rewritten[:3])}); counts unchanged, review "
+                    "if the assertion still means the same thing"
                 )
         evidence = [f"checked {len(protected)} protected prefix(es)"]
         if added:
             evidence.append(f"{added} test file(s) added")
+        if rewrites:
+            evidence.extend(rewrites)
+            if params.get("strict_rewrites", False):
+                return None, rewrites, evidence
         return (not violations, violations, evidence)
 
 
@@ -491,6 +492,10 @@ class NoDebugPrints(Verifier):
             params.get("exclude_prefixes")
             or [
                 "tests/",
+                "test/",
+                "testing/",
+                "spec/",
+                "__tests__/",
                 "examples/",
                 "scripts/",
                 "repro/",

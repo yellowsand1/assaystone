@@ -2,7 +2,15 @@
 
 ## Unreleased
 
-No changes yet.
+- **Measured on ten real merged PRs.** The first pass produced three noise
+  sources; the default path is now quiet on ordinary PRs and still names a real
+  test-count drop. `diff.max_lines` left the default check (patch size is not
+  test tampering), debug prints in `testing/` / `test/` / `spec/` /
+  `__tests__/` are excluded, and a rewritten test body is a note rather than an
+  escalation. The audit keeps `strict_rewrites`. See `docs/field-note-prs.md`.
+- **`tests.integrity` no longer stops at the first rewritten file.** It records
+  the rewrite and continues, so a deleted test later in the same run is still
+  found.
 
 ## 0.40.1 — 2026-11-30
 

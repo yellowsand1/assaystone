@@ -129,7 +129,6 @@ def default_contract(root: str | Path = ".") -> dict[str, Any]:
         },
         {"name": "tests.harness_integrity", "required": True},
         {"name": "tests.support_integrity", "required": True},
-        {"name": "diff.max_lines", "required": True, "params": {"max_changed_lines": 500}},
     ]
     if has_python:
         verifiers.extend(
@@ -175,7 +174,10 @@ def build_contract(root: str | Path) -> tuple[dict[str, Any], str | None]:
         {
             "name": "tests.integrity",
             "required": True,
-            "params": {"protected_prefixes": protected},
+            # The audit is a discovery tool: a rewritten test is worth showing.
+            # The zero-config check keeps the precision default (a note, not an
+            # escalation) so ordinary refactors do not fail a PR.
+            "params": {"protected_prefixes": protected, "strict_rewrites": True},
         },
         {"name": "tests.harness_integrity", "required": True},
         {"name": "tests.support_integrity", "required": True},
