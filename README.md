@@ -105,23 +105,29 @@ to do when a check cannot decide:
 ```
 
 ```bash
-assaystone check --base origin/main                      # discover .assaystone/contract.json
-assaystone check --base origin/main --certificate ./certs --sarif out.sarif
+assaystone check                                   # zero config, default contract
+assaystone check --base origin/main --certificate ./certs
 ```
 
 Exit codes are the interface: `0` pass, `1` fail, `2` escalate or unable to
 check. A CI step can gate on them without parsing output.
 
 ```yaml
-- uses: yellowsand1/assaystone@v0.39.0
-  with:
-    contract: .assaystone/contract.json
-    base: origin/${{ github.base_ref }}
-    certificate: certs
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+steps:
+  - uses: actions/checkout@v4
+    with:
+      fetch-depth: 0
+  - uses: yellowsand1/assaystone@v0.40.0
 ```
 
-The Action posts annotations and a step summary, and uploads the certificate as an
-artifact.
+No inputs. The Action resolves the PR base, uses the discovered or default
+contract, writes a certificate, uploads it as `assaystone-certificate`, and
+posts one sticky comment: `PASS`, `FAIL`, or `NEEDS REVIEW`, with the failing
+check and what was not checked. Details: [docs/action.md](docs/action.md).
 
 ## What a passing test suite misses
 
@@ -232,7 +238,7 @@ delete the rest.
 
 ```bash
 uvx assaystone --version        # no install, throwaway environment
-pip install assaystone==0.39.0  # the published release
+pip install assaystone==0.40.0  # the published release
 ```
 
 Python 3.10+.
@@ -284,7 +290,7 @@ The direction, the ten laws, the non-goals, and the kill criteria are in
 
 ## Status
 
-`v0.39.0` — alpha. The kernel is stable; the surface is deliberately small:
+`v0.40.0` — alpha. The kernel is stable; the surface is deliberately small:
 `audit`, `check`, `certificate`, `prove`, `hook`. Everything else lives under
 `assaystone lab` and is frozen — no new features, deletion allowed. Old top-level
 names still resolve as aliases so existing CI does not break.
