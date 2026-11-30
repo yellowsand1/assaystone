@@ -117,13 +117,9 @@ runs:
         if [ -n "${{ inputs.install }}" ]; then
           python -m pip install "${{ inputs.install }}"
         else
-          repo="${{ github.action_repository }}"
-          ref="${{ github.action_ref }}"
-          if [ -z "$repo" ]; then
-            repo="${{ github.repository }}"
-            ref="${{ github.sha }}"
-          fi
-          python -m pip install "assaystone @ git+https://github.com/${repo}@${ref}"
+          # github.action_repository / action_ref are not reliable in a
+          # composite action; install the action's own checkout instead.
+          python -m pip install "${{ github.action_path }}"
         fi
     - name: Run Assaystone
       id: run
