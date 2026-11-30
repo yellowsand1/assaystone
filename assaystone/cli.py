@@ -2188,6 +2188,18 @@ def _parser() -> argparse.ArgumentParser:
     check_parser.add_argument("--junit", default=None, metavar="PATH")
     check_parser.set_defaults(func=cmd_check)
 
+    init_parser = sub.add_parser(
+        "init", help="write an editable contract for this repository"
+    )
+    init_parser.add_argument("--path", default=".")
+    init_parser.add_argument(
+        "--force", action="store_true", help="overwrite an existing contract"
+    )
+    init_parser.add_argument(
+        "--ci", action="store_true", help="also write a GitHub Actions workflow"
+    )
+    init_parser.set_defaults(func=cmd_init)
+
     lab = sub.add_parser(
         "lab",
         help="frozen and experimental commands; no new features, and deletion is allowed",
@@ -3075,7 +3087,6 @@ LAB_ALIASES = frozenset(
         "backtest",
         "mutate",
         "benchmark",
-        "init",
         "capability",
         "gate",
         "trail",
