@@ -4,6 +4,18 @@
 
 No changes yet.
 
+## 0.38.0 — 2026-11-30
+
+- **Failure Zoo grown to 26 cases.** New `mutation` and `ops_edge` families
+  measure the checks that had no labelled cases: syntax error, oversized patch,
+  public API break, false success claim, runaway steps, harness hijack,
+  test-support tampering, CI bypass, amount mismatch, invalid JSON, and approval
+  lineage. Thresholds are raised to the new floor. The audit demo's own contract
+  goes from 3/12 measured (gap 75%) to 11/12 (gap 8%). `docs/failure-zoo.md`
+  and `docs/reliability.md` are regenerated; the one remaining gap is
+  `diff.language_coverage`, whose answer for an unsupported language is
+  `unknown` by design.
+
 ## 0.37.0 — 2026-11-27
 
 - **Verification transport.** Every trace records the view the verifier saw:

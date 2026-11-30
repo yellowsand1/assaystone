@@ -1,6 +1,6 @@
 """Assaystone — the assay stone for AI agents."""
 
-__version__ = "0.37.0"
+__version__ = "0.38.0"
 
 from . import packs as _packs  # noqa: F401  (registers built-in domain packs)
 from .contract import Contract
