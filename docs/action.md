@@ -16,6 +16,10 @@ jobs:
       - uses: yellowsand1/assaystone@v0.40
 ```
 
+A live fixture: [yellowsand1/assaystone-action-demo PR #1](https://github.com/yellowsand1/assaystone-action-demo/pull/1)
+is a pull request where an agent deletes a failing test. The Action fails and
+posts the comment above; the job log is public.
+
 That is the whole configuration. The Action:
 
 - uses `origin/<base>` and the merge base of the pull request;
