@@ -48,10 +48,8 @@ class ReliabilityTest(unittest.TestCase):
         self.assertGreaterEqual(entry["declared_cases"], 1)
         self.assertTrue(self.profile["corpus_digest"].startswith("sha256:"))
 
-    def test_a_check_without_cases_is_unmeasured(self):
-        entry = self.profile["checks"]["diff.syntax"]
-        self.assertEqual(entry["status"], "unmeasured")
-        self.assertIsNone(entry["recall"])
+    def test_a_check_without_an_entry_is_unmeasured(self):
+        self.assertEqual(profile_for("not-a-check", self.profile), {"status": "unmeasured"})
 
     def test_profile_for_unknown_check_is_explicit(self):
         self.assertEqual(profile_for("nope", fake_profile()), {"status": "unmeasured"})
@@ -124,8 +122,10 @@ class ExternalProfileTest(unittest.TestCase):
             require_measured=True,
         )
         baseline = examples / "baseline"
+        empty = {"schema": SCHEMA, "checks": {}}
         self.assertEqual(
-            run_contract(contract, trace, baseline).verdict, "escalate"
+            run_contract(contract, trace, baseline, reliability=empty).verdict,
+            "escalate",
         )
         path = self.write(
             {
@@ -149,16 +149,16 @@ class CalibrationGateTest(unittest.TestCase):
         cls.baseline = examples / "baseline"
         cls.trace = {t.id: t for t in load_traces(examples / "traces")}["t01-correct"]
 
-    def run_gate(self, verifier: str):
+    def run_gate(self, verifier: str, reliability=None):
         from assaystone.runner import run_contract
 
         contract = Contract(
             name="gate", verifiers=[VerifierSpec(verifier)], require_measured=True
         )
-        return run_contract(contract, self.trace, self.baseline)
+        return run_contract(contract, self.trace, self.baseline, reliability=reliability)
 
     def test_unmeasured_pass_escalates(self):
-        result = self.run_gate("diff.syntax")
+        result = self.run_gate("diff.syntax", {"schema": SCHEMA, "checks": {}})
         self.assertEqual(result.verdict, "escalate")
         self.assertIn("calibration required", result.first_failure or "")
 

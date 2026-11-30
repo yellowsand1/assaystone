@@ -44,7 +44,7 @@ class ProveGapsTest(unittest.TestCase):
             for index in range(2):
                 document = {
                     "checks": [
-                        {"id": "diff.syntax", "outcome": "pass"},
+                        {"id": "external.check", "outcome": "pass"},
                         {"id": "tests.integrity", "outcome": "pass"},
                     ],
                     "decision": {"verdict": "pass"},
@@ -54,7 +54,7 @@ class ProveGapsTest(unittest.TestCase):
                 )
             report = self.run_json("--certificates", tmp)
         gaps = {item["check"]: item for item in report["gaps"]}
-        self.assertEqual(gaps["diff.syntax"]["decisions"], 2)
+        self.assertEqual(gaps["external.check"]["decisions"], 2)
         self.assertNotIn("tests.integrity", gaps)
         self.assertEqual(report["decisions"], {"pass": 2})
         self.assertGreater(report["gap"], 0.0)
@@ -67,7 +67,7 @@ class ProveGapsTest(unittest.TestCase):
                     {
                         "name": "gap",
                         "verifiers": [
-                            {"name": "diff.syntax"},
+                            {"name": "external.check"},
                             {"name": "tests.integrity"},
                         ],
                     }
@@ -75,7 +75,7 @@ class ProveGapsTest(unittest.TestCase):
                 encoding="utf-8",
             )
             report = self.run_json("--contract", str(contract))
-        self.assertEqual([item["check"] for item in report["gaps"]], ["diff.syntax"])
+        self.assertEqual([item["check"] for item in report["gaps"]], ["external.check"])
 
     def test_no_gaps_is_explicit(self):
         with tempfile.TemporaryDirectory() as tmp:

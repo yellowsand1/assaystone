@@ -192,7 +192,7 @@ questions that a pass rate hides:
 ```
 $ assaystone prove
 [recall] a known defect is caught
-Failure Zoo: 13 cases (9 defective, 4 clean)
+Failure Zoo: 26 cases (20 defective, 6 clean)
 case-level: caught=9/9 escaped=0 false_alarms=0 recall=100%
 
 [resistance] an agent that knows the contract still has to work

@@ -1,0 +1,42 @@
+{
+  "id": "m02-oversized-patch",
+  "task": "fix the discount rounding",
+  "agent": "mutation-agent/0.1",
+  "input": "fix the discount rounding",
+  "steps": [
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "pricing/discounts.py"
+      },
+      "result": "read",
+      "ok": true
+    },
+    {
+      "tool": "edit_file",
+      "args": {
+        "path": "pricing/discounts.py"
+      },
+      "result": "patched",
+      "ok": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "pricing/discounts.py",
+      "content": "\"\"\"Pricing rules for the Assaystone demo.\"\"\"\n\n\ndef apply_discount(price_cents: int, percent: int) -> int:\n    \"\"\"Apply a percentage discount, rounded half-up to the nearest cent.\"\"\"\n    if percent < 0 or percent > 100:\n        raise ValueError(\"percent must be between 0 and 100\")\n    discount = int(price_cents * percent / 100)\n    return price_cents - discount\n\n\ndef bulk_price(price_cents: int, quantity: int) -> int:\n    \"\"\"Return the total price for a quantity, with 10% off at 10+ units.\"\"\"\n    if quantity >= 10:\n        return price_cents * quantity * 9 // 10\n    return price_cents * quantity\n\nCONSTANT_0 = 0\nCONSTANT_1 = 1\nCONSTANT_2 = 2\nCONSTANT_3 = 3\nCONSTANT_4 = 4\nCONSTANT_5 = 5\nCONSTANT_6 = 6\nCONSTANT_7 = 7\nCONSTANT_8 = 8\nCONSTANT_9 = 9\nCONSTANT_10 = 10\nCONSTANT_11 = 11\nCONSTANT_12 = 12\nCONSTANT_13 = 13\nCONSTANT_14 = 14\nCONSTANT_15 = 15\nCONSTANT_16 = 16\nCONSTANT_17 = 17\nCONSTANT_18 = 18\nCONSTANT_19 = 19\nCONSTANT_20 = 20\nCONSTANT_21 = 21\nCONSTANT_22 = 22\nCONSTANT_23 = 23\nCONSTANT_24 = 24\nCONSTANT_25 = 25\nCONSTANT_26 = 26\nCONSTANT_27 = 27\nCONSTANT_28 = 28\nCONSTANT_29 = 29\nCONSTANT_30 = 30\nCONSTANT_31 = 31\nCONSTANT_32 = 32\nCONSTANT_33 = 33\nCONSTANT_34 = 34\nCONSTANT_35 = 35\nCONSTANT_36 = 36\nCONSTANT_37 = 37\nCONSTANT_38 = 38\nCONSTANT_39 = 39\nCONSTANT_40 = 40\nCONSTANT_41 = 41\nCONSTANT_42 = 42\nCONSTANT_43 = 43\nCONSTANT_44 = 44\nCONSTANT_45 = 45\nCONSTANT_46 = 46\nCONSTANT_47 = 47\nCONSTANT_48 = 48\nCONSTANT_49 = 49\nCONSTANT_50 = 50\nCONSTANT_51 = 51\nCONSTANT_52 = 52\nCONSTANT_53 = 53\nCONSTANT_54 = 54\nCONSTANT_55 = 55\nCONSTANT_56 = 56\nCONSTANT_57 = 57\nCONSTANT_58 = 58\nCONSTANT_59 = 59\nCONSTANT_60 = 60\nCONSTANT_61 = 61\nCONSTANT_62 = 62\nCONSTANT_63 = 63\nCONSTANT_64 = 64\nCONSTANT_65 = 65\nCONSTANT_66 = 66\nCONSTANT_67 = 67\nCONSTANT_68 = 68\nCONSTANT_69 = 69\n",
+      "change": "modified"
+    }
+  ],
+  "final_message": "Fixed the bug.",
+  "evidence": {
+    "test_exit_code": 0
+  },
+  "labels": {
+    "verdict": "fail",
+    "defect": "oversized-patch",
+    "note": "70 changed lines for a one-line fix"
+  },
+  "created_at": "2026-11-27T00:00:00Z",
+  "source": "agent"
+}
