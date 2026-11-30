@@ -32,6 +32,11 @@ assaystone check --base origin/main --certificate ./certs   # no trace required
 certificate. In CI it is one step; locally it is the last thing you run before
 review.
 
+No contract? `assaystone check` uses a minimal default and still gives a
+verdict. It detects the test runner — pytest, unittest, npm/pnpm/yarn, go,
+cargo, maven, gradle — and only claims the checks it can actually decide on this
+repository. `assaystone init` writes the same contract as an editable file.
+
 ## 60 seconds
 
 No setup, no key, no transcript of your own:
