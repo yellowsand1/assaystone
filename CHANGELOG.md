@@ -4,6 +4,15 @@
 
 No changes yet.
 
+## 0.40.1 — 2026-11-30
+
+- **The Action installs its own checkout.** Inside a composite action,
+  `github.action_repository` was empty, so the install step fell back to the
+  caller's repository and ran `pip install` on it; the Action failed before the
+  check and posted no comment. It now installs `github.action_path` unless
+  `install:` is set. Caught by the real pull request in
+  `yellowsand1/assaystone-action-demo`.
+
 ## 0.40.0 — 2026-11-30
 
 - **Zero-config GitHub Action.** `uses: yellowsand1/assaystone@v0.40` on
