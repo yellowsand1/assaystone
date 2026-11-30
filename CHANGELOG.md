@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+No changes yet.
+
+## 0.41.0 — 2026-11-30
+
 - **Measured on ten real merged PRs.** The first pass produced three noise
   sources; the default path is now quiet on ordinary PRs and still names a real
   test-count drop. `diff.max_lines` left the default check (patch size is not
