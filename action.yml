@@ -1,5 +1,5 @@
 name: Assaystone
-description: Verify agent traces with a contract, or gate a capability with a manifest.
+description: Check a pull request for deleted or weakened tests, with zero configuration.
 author: Assaystone contributors
 branding:
   icon: check-circle
@@ -15,6 +15,9 @@ outputs:
   traces:
     description: Number of traces evaluated (0 in gate mode).
     value: ${{ steps.run.outputs.traces }}
+  certificate:
+    description: The certificate id written in check mode.
+    value: ${{ steps.run.outputs.certificate }}
 
 inputs:
   contract:
@@ -78,13 +81,17 @@ inputs:
     required: false
     default: ""
   base:
-    description: Git ref to compare the working tree against (check mode, e.g. origin/main).
+    description: Git ref to compare against. Defaults to the pull request base (origin/<branch>).
     required: false
     default: ""
   certificate:
     description: Directory to write the assay certificate into (check mode).
     required: false
-    default: ""
+    default: ".assaystone/certificates"
+  comment:
+    description: Post or update one sticky comment on the pull request (check mode).
+    required: false
+    default: "true"
   baseline:
     description: Path to the baseline repository (verify mode).
     required: false
@@ -173,33 +180,58 @@ runs:
           exit "$code"
         fi
 
-        if [ -n "${{ inputs.base }}" ]; then
-          argv=(check --repo "${{ inputs.root }}" --base "${{ inputs.base }}" --github)
-          if [ -n "${{ inputs.contract }}" ]; then
-            argv+=(--contract "${{ inputs.contract }}")
+        if [ -n "${{ inputs.traces }}" ]; then
+          if [ -z "${{ inputs.contract }}" ]; then
+            echo "::error::contract is required with traces"
+            exit 2
           fi
-          if [ -n "${{ inputs.certificate }}" ]; then
-            argv+=(--certificate "${{ inputs.certificate }}")
-          fi
-          code=0
-          assaystone "${argv[@]}" || code=$?
-          exit "$code"
+          assaystone verify \
+            --contract "${{ inputs.contract }}" \
+            --trace "${{ inputs.traces }}" \
+            --baseline "${{ inputs.baseline }}" \
+            --github
+          exit $?
         fi
 
-        if [ -z "${{ inputs.contract }}" ] || [ -z "${{ inputs.traces }}" ]; then
-          echo "::error::provide manifest+stage, base, or contract+traces"
-          exit 2
+        # Default: zero-config check on the pull request.
+        python "$GITHUB_ACTION_PATH/scripts/action_check.py"
+      env:
+        ASSAYSTONE_ROOT: ${{ github.workspace }}
+        ASSAYSTONE_BASE: ${{ inputs.base }}
+        ASSAYSTONE_CONTRACT: ${{ inputs.contract }}
+        ASSAYSTONE_CERT_DIR: ${{ inputs.certificate }}
+        ASSAYSTONE_COMMENT_FILE: ${{ runner.temp }}/assaystone-comment.md
+
+    - name: Comment on the pull request
+      if: ${{ always() && inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BODY: ${{ runner.temp }}/assaystone-comment.md
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        set -uo pipefail
+        if [ ! -f "$BODY" ]; then
+          exit 0
         fi
-        assaystone verify \
-          --contract "${{ inputs.contract }}" \
-          --trace "${{ inputs.traces }}" \
-          --baseline "${{ inputs.baseline }}" \
-          --github
+        marker="<!-- assaystone:sticky -->"
+        id=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
+          --paginate \
+          --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+        if [ -n "$id" ]; then
+          gh api --method PATCH \
+            "repos/${{ github.repository }}/issues/comments/${id}" \
+            -f body="$(cat "$BODY")" >/dev/null
+        else
+          gh api --method POST \
+            "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
+            -f body="$(cat "$BODY")" >/dev/null
+        fi
 
     - name: Upload the certificate
-      if: ${{ inputs.certificate != '' }}
+      if: ${{ always() && inputs.certificate != '' }}
       uses: actions/upload-artifact@v4
       with:
         name: assaystone-certificate
         path: ${{ inputs.certificate }}
-        if-no-files-found: error
+        if-no-files-found: warn

@@ -142,6 +142,35 @@ jobs:
           fi
           echo "cold start: benign change passed, deleted test failed"
 
+  action-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create a fixture commit with a deleted test
+        run: |
+          git config user.email ci@example.com
+          git config user.name ci
+          printf 'import unittest\n\nclass T(unittest.TestCase):\n    def test_x(self):\n        self.assertTrue(True)\n' > tests/test_ci_fixture.py
+          git add tests/test_ci_fixture.py
+          git commit -qm "fixture: add a test"
+          git rm -q tests/test_ci_fixture.py
+          git commit -qm "fixture: delete a test"
+      - name: Zero-config Action on the fixture
+        id: gate
+        continue-on-error: true
+        uses: ./
+        with:
+          base: HEAD~1
+          certificate: /tmp/assaystone-certificate
+          comment: "false"
+          install: "."
+      - name: Assert the gate failed and wrote a certificate
+        run: |
+          test "${{ steps.gate.outcome }}" = "failure"
+          ls /tmp/assaystone-certificate/*.certificate.json
+
   action-gate:
     runs-on: ubuntu-latest
     env:

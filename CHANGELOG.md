@@ -2,7 +2,19 @@
 
 ## Unreleased
 
-No changes yet.
+- **Zero-config GitHub Action.** `uses: yellowsand1/assaystone@v0.40` on
+  `pull_request` needs no inputs: it uses the PR base, the discovered or default
+  contract, writes a certificate, uploads it, and posts one sticky comment with
+  `PASS` / `FAIL` / `NEEDS REVIEW`, the failing check, and what was not checked.
+  `fetch-depth: 0` is required; a missing base fails with the exact fix. See
+  `docs/action.md`.
+- **`init` is a top-level command.** The default contract note points to a
+  command that is now visible in `--help`.
+- **Action logic is tested without GitHub.** `assaystone/action.py` computes the
+  merge base, renders the comment, and writes outputs; `tests/test_action.py`
+  and `tests/test_action_script.py` cover both. CI now runs the composite Action
+  on a fixture commit with a deleted test and asserts it fails and writes a
+  certificate.
 
 ## 0.39.0 — 2026-11-30
 
