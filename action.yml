@@ -196,6 +196,7 @@ runs:
         # Default: zero-config check on the pull request.
         python "$GITHUB_ACTION_PATH/scripts/action_check.py"
       env:
+        ASSAYSTONE_ROOT: ${{ github.workspace }}
         ASSAYSTONE_BASE: ${{ inputs.base }}
         ASSAYSTONE_CONTRACT: ${{ inputs.contract }}
         ASSAYSTONE_CERT_DIR: ${{ inputs.certificate }}

@@ -33,7 +33,13 @@ from assaystone.action import (  # noqa: E402
 
 
 def main() -> int:
-    root = Path(os.environ.get("GITHUB_WORKSPACE") or ".")
+    # Explicit root wins over the runner's global GITHUB_WORKSPACE, so the
+    # script can be tested against a fixture without impersonating a runner.
+    root = Path(
+        os.environ.get("ASSAYSTONE_ROOT")
+        or os.environ.get("GITHUB_WORKSPACE")
+        or "."
+    )
     base = resolve_base(
         os.environ.get("ASSAYSTONE_BASE") or None,
         os.environ.get("GITHUB_EVENT_NAME") or "",

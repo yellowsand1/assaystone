@@ -48,6 +48,7 @@ class ActionScriptTest(unittest.TestCase):
         env.update(
             {
                 "PYTHONPATH": str(REPO),
+                "ASSAYSTONE_ROOT": str(self.root),
                 "ASSAYSTONE_BASE": "HEAD",
                 "ASSAYSTONE_CERT_DIR": str(self.certs),
                 "ASSAYSTONE_COMMENT_FILE": str(self.comment),
