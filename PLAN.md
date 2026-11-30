@@ -22,12 +22,19 @@
 
 ## Week 2 (Dec 8–14): measure on real PRs
 
-- [ ] Collect 10 merged PRs from real Python/JS repositories (with permission,
+- [x] Collect 10 merged PRs from real Python/JS repositories (with permission,
       public repos).
-- [ ] Run the Action/check on each; record PASS/FAIL, false alarms, time.
-- [ ] Publish `docs/field-note-prs.md`: sample, method, numbers, limits.
+- [x] Run the Action/check on each; record PASS/FAIL, false alarms, time.
+- [x] Publish `docs/field-note-prs.md`: sample, method, numbers, limits.
 - [ ] Recruit 5 repositories/teams to install the Action for two weeks.
-- [ ] Fix only the false alarms the data shows; no new features.
+- [x] Fix only the false alarms the data shows; no new features.
+- [x] **Result:** 8 pass, 2 accurate test-count findings, **0 false alarms**
+      under the definition; review rate 2/10. Three noise sources removed:
+      `diff.max_lines`, debug prints in test directories, and rewrite
+      escalations. The demo PR reruns on 0.41.0 and updates one sticky comment.
+- [ ] **Still open:** five external teams. This is the only Week 2 item that
+      needs people, and it stays open until someone outside this repository
+      installs the Action.
 
 ## Week 3 (Dec 15–21): the first real catch
 
