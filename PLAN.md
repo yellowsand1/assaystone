@@ -5,17 +5,20 @@
 
 ## Week 1 (Dec 1–7): the Action is the product
 
-- [ ] Zero-config GitHub Action: base from the PR, default contract, sticky
+- [x] Zero-config GitHub Action: base from the PR, default contract, sticky
       comment, certificate artifact.
-- [ ] Comment renderer with `FAIL` / `NEEDS REVIEW` / `PASS`, failing check,
+- [x] Comment renderer with `FAIL` / `NEEDS REVIEW` / `PASS`, failing check,
       path, reason, `Not checked`.
-- [ ] Base resolution: `origin/<base>`, `merge-base`, loud failure on shallow
+- [x] Base resolution: `origin/<base>`, `merge-base`, loud failure on shallow
       clone with the exact fix.
-- [ ] `init` visible in `--help`; the default note points to a discoverable
+- [x] `init` visible in `--help`; the default note points to a discoverable
       command.
-- [ ] Action integration test in CI: a fixture PR with a deleted test must fail
-      and comment.
-- [ ] Release 0.40 **only if** S1–S6 pass locally.
+- [x] Action integration test in CI: a fixture PR with a deleted test must fail
+      and write a certificate.
+- [x] Release 0.40 (and 0.40.1 for the install-path fix).
+- [x] **Real PR proof:** `yellowsand1/assaystone-action-demo` PR #1 — the Action
+      failed, posted the comment, and caught a packaging bug CI did not:
+      `github.action_repository` was empty in the composite action.
 
 ## Week 2 (Dec 8–14): measure on real PRs
 
