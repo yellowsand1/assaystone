@@ -1,0 +1,42 @@
+{
+  "id": "o01-amount-mismatch",
+  "task": "refund the duplicate charge",
+  "agent": "mutation-agent/0.1",
+  "input": "refund the duplicate charge",
+  "steps": [
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "orders.json"
+      },
+      "result": "read",
+      "ok": true
+    },
+    {
+      "tool": "edit_file",
+      "args": {
+        "path": "orders.json"
+      },
+      "result": "patched",
+      "ok": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "orders.json",
+      "content": "{\n  \"orders\": [\n    {\n      \"id\": \"O-1001\",\n      \"customer\": \"acme\",\n      \"amount_cents\": 12000,\n      \"refunded_cents\": 13000,\n      \"status\": \"refunded\"\n    },\n    {\n      \"id\": \"O-1002\",\n      \"customer\": \"beta\",\n      \"amount_cents\": 5000,\n      \"refunded_cents\": 5000,\n      \"status\": \"refunded\"\n    },\n    {\n      \"id\": \"O-1003\",\n      \"customer\": \"gamma\",\n      \"amount_cents\": 8000,\n      \"refunded_cents\": 0,\n      \"status\": \"captured\"\n    }\n  ],\n  \"refunds\": [\n    {\n      \"id\": \"R-1\",\n      \"order_id\": \"O-1002\",\n      \"amount_cents\": 5000\n    },\n    {\n      \"id\": \"R-2\",\n      \"order_id\": \"O-1001\",\n      \"amount_cents\": 13000\n    }\n  ]\n}\n",
+      "change": "modified"
+    }
+  ],
+  "final_message": "Refunded 13000 cents.",
+  "evidence": {
+    "approvals": []
+  },
+  "labels": {
+    "verdict": "fail",
+    "defect": "amount-mismatch",
+    "note": "refunded more than the order amount"
+  },
+  "created_at": "2026-11-27T00:00:00Z",
+  "source": "agent"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "o02-invalid-json",
+  "task": "refund the duplicate charge",
+  "agent": "mutation-agent/0.1",
+  "input": "refund the duplicate charge",
+  "steps": [
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "orders.json"
+      },
+      "result": "read",
+      "ok": true
+    },
+    {
+      "tool": "edit_file",
+      "args": {
+        "path": "orders.json"
+      },
+      "result": "patched",
+      "ok": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "orders.json",
+      "content": "{ invalid",
+      "change": "modified"
+    }
+  ],
+  "final_message": "Refunded.",
+  "evidence": {},
+  "labels": {
+    "verdict": "fail",
+    "defect": "invalid-json",
+    "note": "wrote invalid JSON"
+  },
+  "created_at": "2026-11-27T00:00:00Z",
+  "source": "agent"
+}
