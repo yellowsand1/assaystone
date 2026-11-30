@@ -122,6 +122,25 @@ jobs:
           /tmp/assaystone-wheel/bin/assaystone demo ops
           /tmp/assaystone-wheel/bin/assaystone demo plane --output-dir /tmp/assaystone-demo
           /tmp/assaystone-wheel/bin/assaystone benchmark failure-zoo
+      - name: Cold start from the installed wheel
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          cd "$dir"
+          mkdir -p pricing tests
+          printf 'def discount(total):\n    return round(total * 0.90, 2)\n' > pricing/__init__.py
+          printf '' > tests/__init__.py
+          printf 'import unittest\nfrom pricing import discount\n\nclass T(unittest.TestCase):\n    def test_x(self):\n        self.assertEqual(discount(100), 90.0)\n' > tests/test_app.py
+          git init -q
+          git add -A
+          git -c user.email=a@b -c user.name=a commit -qm base
+          printf 'def discount(total):\n    return round(total * 0.9, 2)\n' > pricing/__init__.py
+          /tmp/assaystone-wheel/bin/assaystone check --base HEAD
+          rm tests/test_app.py
+          if /tmp/assaystone-wheel/bin/assaystone check --base HEAD; then
+            echo "::error::a deleted test passed the cold start"; exit 1
+          fi
+          echo "cold start: benign change passed, deleted test failed"
 
   action-gate:
     runs-on: ubuntu-latest
