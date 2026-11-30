@@ -152,7 +152,7 @@ class CheckCommandTest(unittest.TestCase):
 
     def test_a_clean_fix_passes_and_runs_the_suite(self):
         self.repo.fix()
-        code, output = self.run_check()
+        code, output = self.run_check("--verbose")
         self.assertEqual(code, 0, output)
         self.assertIn("tests.pass", output)
         self.assertIn("PASS", output)

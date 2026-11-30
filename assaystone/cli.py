@@ -277,6 +277,20 @@ def _write_certificates(
     return written
 
 
+def _print_summary(traces: list, results: list) -> None:
+    for trace, result in zip(traces, results, strict=True):
+        print(
+            f"{trace.id}  {result.verdict.upper()}  "
+            f"({len(result.verdicts)} checks, {result.duration_ms:.0f} ms)"
+        )
+        failures = [v for v in result.verdicts if v.outcome != PASS]
+        for verdict in failures:
+            reason = verdict.reasons[0] if verdict.reasons else ""
+            print(f"  {verdict.verifier}: {reason}")
+        if failures:
+            print("  run with --verbose for every check")
+
+
 def _print_results(traces: list, results: list) -> None:
     for trace, result in zip(traces, results, strict=True):
         print(
@@ -322,24 +336,26 @@ def cmd_check(args: argparse.Namespace) -> int:
     """Check one episode: a working tree by default, a recorded trace on request."""
     repo = Path(args.repo)
     contract_path = args.contract
+    default_source = False
     if contract_path is None:
         found = _find_contract(repo)
-        if found is None:
-            print(
-                "error: no contract found; looked for "
-                + " and ".join(CONTRACT_CANDIDATES)
-                + ".\n"
-                "  create one with: assaystone audit --latest claude-code "
-                "--write-contract .assaystone/contract.json\n"
-                "  or pass --contract PATH",
-                file=sys.stderr,
-            )
+        if found is not None:
+            contract_path = str(found)
+    if contract_path is None:
+        from .init import default_contract
+
+        contract = Contract.from_dict(default_contract(repo), source="default")
+        default_source = True
+    else:
+        contract = _load_contract(contract_path)
+        if contract is None:
             return 2
-        contract_path = str(found)
-    contract = _load_contract(contract_path)
-    if contract is None:
-        return 2
     spec_meta = _apply_spec(contract, getattr(args, "spec", None))
+    if default_source and not args.json:
+        print(
+            "using the built-in default contract; run `assaystone init` to review it",
+            file=sys.stderr,
+        )
 
     episode: GitEpisode | None = None
     if args.trace:
@@ -392,7 +408,10 @@ def cmd_check(args: argparse.Namespace) -> int:
                 )
             if args.junit:
                 print(f"junit: {_display(write_junit(args.junit, results))}")
-            _print_results(traces, results)
+            if args.verbose:
+                _print_results(traces, results)
+            else:
+                _print_summary(traces, results)
             for path in certificate_paths:
                 print(f"certificate: {_display(path)}")
         else:
@@ -2113,7 +2132,11 @@ def _parser() -> argparse.ArgumentParser:
     check_parser = sub.add_parser(
         "check",
         help="check one episode and write a certificate",
-        epilog="Exit codes: 0 pass, 1 fail, 2 escalate or unable to check.",
+        epilog=(
+            "Exit codes: 0 pass, 1 fail, 2 escalate or unable to check. "
+            "Without a contract, check uses a minimal default; "
+            "run `assaystone init` to write an editable one."
+        ),
     )
     check_parser.add_argument(
         "--contract",
@@ -2136,6 +2159,9 @@ def _parser() -> argparse.ArgumentParser:
         "--baseline", default=".", help="baseline directory when --trace is used"
     )
     check_parser.add_argument("--task", default="", help="the task the agent was given")
+    check_parser.add_argument(
+        "--verbose", action="store_true", help="print every check, not the summary"
+    )
     check_parser.add_argument("--certificate", default=None, metavar="PATH")
     check_output = check_parser.add_mutually_exclusive_group()
     check_output.add_argument("--json", action="store_true")

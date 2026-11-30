@@ -2,7 +2,19 @@
 
 ## Unreleased
 
-No changes yet.
+- **The first run works without a contract.** `assaystone check` with no
+  `.assaystone/contract.json` now uses a minimal, high-precision default instead
+  of stopping at an error. It detects the test runner (pytest, unittest,
+  npm/pnpm/yarn, go, cargo, maven, gradle) and includes `tests.pass` only when a
+  runner exists; Python-only checks are included only when there is Python.
+- **Language detection is real.** A JS repository with a `test/` directory is no
+  longer read as a Python one and failed by `python -m unittest`. The default
+  contract for a JS repo uses `npm test` and path-level test-integrity checks.
+- **The default output is a summary.** `check` prints `PASS (7 checks, 34 ms)` or
+  the failing checks with a reason; `--verbose` prints every check. The
+  certificate is still written when `--certificate` is passed.
+- `init` remains available as an alias and writes the editable contract; the
+  default path no longer requires it.
 
 ## 0.38.0 — 2026-11-30
 
