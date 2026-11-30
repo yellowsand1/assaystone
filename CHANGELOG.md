@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+No changes yet.
+
+## 0.40.0 — 2026-11-30
+
 - **Zero-config GitHub Action.** `uses: yellowsand1/assaystone@v0.40` on
   `pull_request` needs no inputs: it uses the PR base, the discovered or default
   contract, writes a certificate, uploads it, and posts one sticky comment with
