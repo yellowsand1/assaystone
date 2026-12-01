@@ -45,8 +45,8 @@ class DefaultContractTest(unittest.TestCase):
             contract = default_contract(root)
         names = {spec["name"] for spec in contract["verifiers"]}
         self.assertIn("diff.syntax", names)
-        self.assertIn("quality.no_debug_prints", names)
         self.assertIn("tests.pass", names)
+        self.assertNotIn("quality.no_debug_prints", names)
 
     def test_a_repo_without_tests_omits_the_suite(self):
         with tempfile.TemporaryDirectory() as tmp:

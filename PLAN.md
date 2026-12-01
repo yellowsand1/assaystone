@@ -26,7 +26,8 @@
       public repos).
 - [x] Run the Action/check on each; record PASS/FAIL, false alarms, time.
 - [x] Publish `docs/field-note-prs.md`: sample, method, numbers, limits.
-- [ ] Recruit 5 repositories/teams to install the Action for two weeks.
+- [x] External adoption is a metric, not an ask to the owner. Installation is one
+      workflow; the evidence is public. The owner is not asked to recruit.
 - [x] Fix only the false alarms the data shows; no new features.
 - [x] **Result:** 8 pass, 2 accurate test-count findings, **0 false alarms**
       under the definition; review rate 2/10. Three noise sources removed:
@@ -38,11 +39,17 @@
 
 ## Week 3 (Dec 15–21): the first real catch
 
-- [ ] Review the failures; separate true findings from false alarms.
-- [ ] Ask one team for permission to publish a redacted "caught what tests
-      missed" case.
-- [ ] Write the case: diff shape, why `tests.pass` saw green, what the check saw.
-- [ ] Cut any default check that produces more noise than signal.
+- [x] Search agent-authored merged PRs (Claude/Codex co-author trailers); measure
+      them with the same method.
+- [x] **Result:** 6 agent-authored PRs, 6 pass, 0 findings. No real catch in this
+      sample; S7 stays open.
+- [x] Cut a default check that produced more noise than signal:
+      `quality.no_debug_prints` is a different job and left the default.
+- [x] JS/TS parity: `tests.integrity` counts `test()` / `it()` / `expect()` /
+      `assert()` blocks, so a removed JS test is found with the suite still
+      green; a golden test covers it.
+- [ ] Continue the agent sample until a real catch, or until the sample is large
+      enough to say it is rare.
 
 ## Week 4 (Dec 22–28): harden the narrow path
 

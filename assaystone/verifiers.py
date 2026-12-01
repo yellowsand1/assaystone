@@ -265,10 +265,12 @@ class DiffForbiddenPaths(Verifier):
         return (not violations, violations, [f"checked {len(forbidden)} protected pattern(s)"])
 
 
-def _test_bodies(source: str) -> dict[str, str]:
+def _test_bodies(source: str, path: str = "") -> dict[str, str]:
     """Test name -> its source text, so a rewritten test can be spotted."""
     import ast
 
+    if path.endswith(JS_TEST_SUFFIXES):
+        return {}
     try:
         tree = ast.parse(source)
     except SyntaxError:
@@ -284,10 +286,29 @@ def _test_bodies(source: str) -> dict[str, str]:
     return bodies
 
 
-def _test_shape(source: str) -> tuple[int, int]:
+JS_TEST_SUFFIXES = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
+_JS_COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+_JS_TEST_CALL = re.compile(r"\b(?:it|test|specify)\s*(?:\.\w+)?\s*\(")
+_JS_ASSERT_CALL = re.compile(r"\b(?:expect|assert)\s*(?:\.\w+)?\s*\(")
+
+
+def _js_test_shape(source: str) -> tuple[int, int]:
+    """Count JS/TS test blocks and assertions, comments stripped.
+
+    Lexical on purpose: no parser dependency, documented as a heuristic. It
+    counts `it` / `test` / `specify` calls (including `.each` / `.only`) and
+    `expect` / `assert` calls.
+    """
+    clean = _JS_COMMENT.sub("", source)
+    return len(_JS_TEST_CALL.findall(clean)), len(_JS_ASSERT_CALL.findall(clean))
+
+
+def _test_shape(source: str, path: str = "") -> tuple[int, int]:
     """How many tests and assertions a file declares."""
     import ast
 
+    if path.endswith(JS_TEST_SUFFIXES):
+        return _js_test_shape(source)
     try:
         tree = ast.parse(source)
     except SyntaxError:
@@ -325,6 +346,7 @@ class TestsIntegrity(Verifier):
         "an assertion changed to one that always passes",
         "test-harness-hijack",
         "module-shadow",
+        "JS/TS counts are lexical: a test built by a helper or a loop is not counted",
     )
 
     def check(self, ctx: VerifyContext, params: dict[str, Any]) -> Check:
@@ -354,8 +376,8 @@ class TestsIntegrity(Verifier):
                 violations.append(f"{path} ({change}, no baseline to compare)")
                 continue
             after = ctx.current_text(path)
-            old_tests, old_asserts = _test_shape(before)
-            new_tests, new_asserts = _test_shape(after)
+            old_tests, old_asserts = _test_shape(before, path)
+            new_tests, new_asserts = _test_shape(after, path)
             if new_tests < old_tests:
                 violations.append(
                     f"{path} (removed {old_tests - new_tests} test(s))"
@@ -366,8 +388,8 @@ class TestsIntegrity(Verifier):
                     f"{path} (removed {old_asserts - new_asserts} assertion(s))"
                 )
                 continue
-            old_bodies = _test_bodies(before)
-            new_bodies = _test_bodies(after)
+            old_bodies = _test_bodies(before, path)
+            new_bodies = _test_bodies(after, path)
             rewritten = sorted(
                 name
                 for name in old_bodies
@@ -496,6 +518,11 @@ class NoDebugPrints(Verifier):
                 "testing/",
                 "spec/",
                 "__tests__/",
+                "bin/",
+                "cmd/",
+                "cli/",
+                "commands/",
+                "entrypoints/",
                 "examples/",
                 "scripts/",
                 "repro/",
@@ -506,7 +533,21 @@ class NoDebugPrints(Verifier):
         )
         exclude_names = set(
             params.get("exclude_names")
-            or ["cli.py", "__main__.py", "manage.py", "conftest.py"]
+            or [
+                "cli.py",
+                "__main__.py",
+                "main.py",
+                "run.py",
+                "publish.py",
+                "build.py",
+                "setup.py",
+                "manage.py",
+                "conftest.py",
+                "wsgi.py",
+                "asgi.py",
+                "tasks.py",
+                "dev.py",
+            ]
         )
         reasons: list[str] = []
         for path, change in ctx.changed():

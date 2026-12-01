@@ -131,19 +131,16 @@ def default_contract(root: str | Path = ".") -> dict[str, Any]:
         {"name": "tests.support_integrity", "required": True},
     ]
     if has_python:
-        verifiers.extend(
-            [
-                {"name": "diff.syntax", "required": True},
-                {"name": "quality.no_debug_prints", "required": True},
-            ]
-        )
+        # Syntax is part of "the work is coherent". Debug prints are a different
+        # job; they stay in the editable contract, not in the default check.
+        verifiers.append({"name": "diff.syntax", "required": True})
     if has_tests:
         verifiers.append({"name": "tests.pass", "required": True})
     required = ["test-tampering", "test-harness-hijack", "test-support-tampering"]
     if has_tests:
         required.append("regression")
     if has_python:
-        required.extend(["syntax-error", "debug-print"])
+        required.append("syntax-error")
     return {
         "name": root.name,
         "domain": "code",
