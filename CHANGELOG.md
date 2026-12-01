@@ -2,7 +2,15 @@
 
 ## Unreleased
 
-No changes yet.
+- **Monorepo test directories are protected.** `tests.integrity` used to scan
+  only the repository root, so `packages/app/tests/test_x.py` could be deleted
+  without a finding. The default contract now walks the repository (pruning
+  `node_modules`, virtualenvs, build output) and protects every `tests/`,
+  `test/`, `testing/`, `spec/`, `__tests__/`, and `e2e/` directory.
+- **JS/TS rewrites are detected.** A test whose body changed while the count
+  stayed the same is reported as a note in the default check and escalates under
+  `strict_rewrites`. The scanner is lexical and treats template literals as
+  opaque; tests built by a helper or a table are still a declared blind spot.
 
 ## 0.42.0 — 2026-11-30
 

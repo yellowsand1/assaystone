@@ -67,6 +67,12 @@ available through `manifest` / `stage` and `contract` / `traces`.
   Syntax is not parsed for JS.
 - **Scope:** the default check is test tampering. Debug prints and patch size
   are separate jobs and stay in the editable contract.
+- **Monorepos:** every nested `tests/`, `test/`, `testing/`, `spec/`,
+  `__tests__/`, and `e2e/` directory is protected. The suite runs only when a
+  runner is detected at the repository root; the comment says when it did not
+  run.
+- **Rewrites:** a JS test whose body changed with the same count is a note by
+  default; `strict_rewrites` in a contract escalates it.
 - The workspace copy excludes `node_modules` and virtualenvs. A project with
   dependencies may need a setup step before `tests.pass` can run.
 - The comment is the only output a reviewer sees. The certificate artifact has

@@ -265,12 +265,72 @@ class DiffForbiddenPaths(Verifier):
         return (not violations, violations, [f"checked {len(forbidden)} protected pattern(s)"])
 
 
+def _js_call_end(text: str, open_index: int) -> int:
+    """Index of the parenthesis that closes the call, or -1."""
+    depth = 0
+    i = open_index
+    quote = None
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in "'\"`":
+            quote = ch
+        elif ch == "/" and i + 1 < n and text[i + 1] == "/":
+            newline = text.find("\n", i)
+            i = n if newline == -1 else newline + 1
+            continue
+        elif ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end = text.find("*/", i + 2)
+            i = n if end == -1 else end + 2
+            continue
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def _js_test_bodies(source: str) -> dict[str, str]:
+    """Test name -> normalized call text, so a rewritten JS test is spotted.
+
+    The scanner is lexical: quotes and comments are respected, template
+    literals are treated as opaque. A test built by a helper or a table is not
+    named here; counts still catch a removed block.
+    """
+    import re as _re
+
+    bodies: dict[str, str] = {}
+    seen: dict[str, int] = {}
+    for match in _JS_TEST_CALL.finditer(source):
+        open_index = match.end() - 1
+        end = _js_call_end(source, open_index)
+        if end == -1:
+            continue
+        call = source[match.start() : end + 1]
+        literal = _re.search(r"""['"`]([^'"`]{1,80})['"`]""", call)
+        name = literal.group(1) if literal else f"test@{match.start()}"
+        seen[name] = seen.get(name, 0) + 1
+        if seen[name] > 1:
+            name = f"{name}#{seen[name]}"
+        bodies[name] = _re.sub(r"\s+", " ", call).strip()
+    return bodies
+
+
 def _test_bodies(source: str, path: str = "") -> dict[str, str]:
     """Test name -> its source text, so a rewritten test can be spotted."""
     import ast
 
     if path.endswith(JS_TEST_SUFFIXES):
-        return {}
+        return _js_test_bodies(source)
     try:
         tree = ast.parse(source)
     except SyntaxError:

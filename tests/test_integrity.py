@@ -13,7 +13,7 @@ AFTER = "def test_x():\n    assert value(1) == 3\n"
 
 
 class JavaScriptShapeTest(unittest.TestCase):
-    def run_check(self, before: str, after: str):
+    def run_check(self, before: str, after: str, **params):
         with tempfile.TemporaryDirectory() as tmp:
             baseline = Path(tmp)
             (baseline / "test").mkdir()
@@ -28,7 +28,7 @@ class JavaScriptShapeTest(unittest.TestCase):
                 verifiers=[
                     VerifierSpec(
                         "tests.integrity",
-                        params={"protected_prefixes": ["test/"]},
+                        params={"protected_prefixes": ["test/"], **params},
                     )
                 ],
             )
@@ -50,6 +50,32 @@ class JavaScriptShapeTest(unittest.TestCase):
         )
         self.assertEqual(result.verdict, "fail")
         self.assertIn("removed 1 assertion(s)", result.first_failure or "")
+
+    def test_a_rewritten_js_test_is_a_note(self):
+        result = self.run_check(
+            "test('a', () => { expect(1).toBe(1); });\n",
+            "test('a', () => { expect(true).toBe(true); });\n",
+        )
+        self.assertEqual(result.verdict, "pass", result.first_failure)
+        self.assertTrue(
+            any("rewritten" in item for item in result.verdicts[0].evidence)
+        )
+
+    def test_strict_rewrites_escalates_a_js_rewrite(self):
+        result = self.run_check(
+            "test('a', () => { expect(1).toBe(1); });\n",
+            "test('a', () => { expect(true).toBe(true); });\n",
+            strict_rewrites=True,
+        )
+        self.assertEqual(result.verdict, "escalate")
+        self.assertIn("rewritten", result.first_failure or "")
+
+    def test_a_comment_inside_a_test_does_not_break_the_scanner(self):
+        result = self.run_check(
+            "test('a', () => {\n  // a ) in a comment\n  expect(1).toBe(1);\n});\n",
+            "test('a', () => {\n  // a ) in a comment\n  expect(1).toBe(1);\n});\n",
+        )
+        self.assertEqual(result.verdict, "pass", result.first_failure)
 
     def test_commented_out_tests_do_not_count(self):
         source = "// test('gone', () => {});\n/* expect(1) */\ntest('a', () => {});\n"
