@@ -12,6 +12,51 @@ BEFORE = "def test_x():\n    assert value(1) == 2\n"
 AFTER = "def test_x():\n    assert value(1) == 3\n"
 
 
+class JavaScriptShapeTest(unittest.TestCase):
+    def run_check(self, before: str, after: str):
+        with tempfile.TemporaryDirectory() as tmp:
+            baseline = Path(tmp)
+            (baseline / "test").mkdir()
+            (baseline / "test" / "a.test.js").write_text(before, encoding="utf-8")
+            trace = Trace(
+                id="t",
+                task="js",
+                artifacts=[Artifact("test/a.test.js", after, "modified")],
+            )
+            contract = Contract(
+                name="c",
+                verifiers=[
+                    VerifierSpec(
+                        "tests.integrity",
+                        params={"protected_prefixes": ["test/"]},
+                    )
+                ],
+            )
+            return run_contract(contract, trace, baseline)
+
+    def test_a_deleted_js_test_is_found(self):
+        result = self.run_check(
+            "test('a', () => { expect(1).toBe(1); });\n"
+            "test('b', () => { expect(2).toBe(2); });\n",
+            "test('a', () => { expect(1).toBe(1); });\n",
+        )
+        self.assertEqual(result.verdict, "fail")
+        self.assertIn("removed 1 test(s)", result.first_failure or "")
+
+    def test_a_deleted_js_assertion_is_found(self):
+        result = self.run_check(
+            "test('a', () => { expect(1).toBe(1); expect(2).toBe(2); });\n",
+            "test('a', () => { expect(1).toBe(1); });\n",
+        )
+        self.assertEqual(result.verdict, "fail")
+        self.assertIn("removed 1 assertion(s)", result.first_failure or "")
+
+    def test_commented_out_tests_do_not_count(self):
+        source = "// test('gone', () => {});\n/* expect(1) */\ntest('a', () => {});\n"
+        result = self.run_check(source, source)
+        self.assertEqual(result.verdict, "pass", result.first_failure)
+
+
 class RewrittenTest(unittest.TestCase):
     def run_check(self, **params):
         with tempfile.TemporaryDirectory() as tmp:

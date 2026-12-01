@@ -62,15 +62,18 @@ def js_repo(root: Path) -> None:
     (root / "src").mkdir(parents=True)
     (root / "test").mkdir()
     (root / "package.json").write_text(
-        json.dumps({"scripts": {"test": "node test/index.js"}}), encoding="utf-8"
+        json.dumps({"scripts": {"test": "node --test"}}), encoding="utf-8"
     )
     (root / "src" / "index.js").write_text(
         "function add(a, b) { return a + b; }\nmodule.exports = { add };\n",
         encoding="utf-8",
     )
-    (root / "test" / "index.js").write_text(
-        'const { add } = require("../src/index");\n'
-        "if (add(1, 2) !== 3) { process.exit(1); }\n",
+    (root / "test" / "index.test.js").write_text(
+        "const test = require('node:test');\n"
+        "const assert = require('node:assert');\n"
+        "const { add } = require('../src/index');\n\n"
+        "test('adds', () => { assert.equal(add(1, 2), 3); });\n"
+        "test('adds zero', () => { assert.equal(add(0, 0), 0); });\n",
         encoding="utf-8",
     )
 
@@ -143,14 +146,35 @@ class GoldenPathTest(unittest.TestCase):
         self.assertNotIn("unittest", proc.stdout + proc.stderr)
 
     @unittest.skipUnless(shutil.which("npm") and shutil.which("node"), "node/npm unavailable")
-    def test_js_deleted_test_fails_without_config(self):
+    def test_js_deleted_test_file_fails_without_config(self):
         js_repo(self.root)
         self.commit()
-        (self.root / "test" / "index.js").unlink()
+        (self.root / "test" / "index.test.js").unlink()
         proc = run(self.root)
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         self.assertIn("tests.integrity", proc.stdout)
-        self.assertIn("index.js", proc.stdout)
+        self.assertIn("index.test.js", proc.stdout)
+
+    @unittest.skipUnless(shutil.which("npm") and shutil.which("node"), "node/npm unavailable")
+    def test_js_suite_stays_green_while_a_test_is_deleted(self):
+        js_repo(self.root)
+        self.commit()
+        test_file = self.root / "test" / "index.test.js"
+        text = test_file.read_text(encoding="utf-8")
+        test_file.write_text(
+            text.replace("test('adds zero', () => { assert.equal(add(0, 0), 0); });\n", ""),
+            encoding="utf-8",
+        )
+        suite = subprocess.run(
+            ["npm", "test", "--silent"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(suite.returncode, 0, suite.stdout + suite.stderr)
+        proc = run(self.root)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("removed 1 test(s)", proc.stdout)
 
 
 if __name__ == "__main__":

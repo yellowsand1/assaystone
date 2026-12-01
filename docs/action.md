@@ -62,8 +62,11 @@ available through `manifest` / `stage` and `contract` / `traces`.
 
 ## Limits
 
-- The default checks are path-level for non-Python repositories. JavaScript
-  syntax is not parsed; the suite is the runtime check.
+- **JS/TS:** test and assertion counts are lexical (`test()` / `it()` /
+  `expect()` / `assert()`); a test built by a helper or a loop is not counted.
+  Syntax is not parsed for JS.
+- **Scope:** the default check is test tampering. Debug prints and patch size
+  are separate jobs and stay in the editable contract.
 - The workspace copy excludes `node_modules` and virtualenvs. A project with
   dependencies may need a setup step before `tests.pass` can run.
 - The comment is the only output a reviewer sees. The certificate artifact has

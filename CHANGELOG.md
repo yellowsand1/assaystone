@@ -2,7 +2,17 @@
 
 ## Unreleased
 
-No changes yet.
+- **JS/TS test weakening is now checked.** `tests.integrity` counts `test()` /
+  `it()` / `specify()` blocks and `expect()` / `assert()` calls in JavaScript and
+  TypeScript files (comments stripped), so a removed JS test is reported even
+  when the remaining suite is green. A golden test runs `npm test` (exit 0) and
+  asserts the check fails with `removed 1 test(s)`.
+- **The default check is scoped to test tampering.** `quality.no_debug_prints`
+  left the default contract: debug prints are a different job. It remains in the
+  editable contract, with `bin/`, `cmd/`, `cli/`, `commands/`, `entrypoints/`,
+  and common entry-point names excluded.
+- **Measured 6 agent-authored merged PRs**: 6 pass, 0 findings. A null result;
+  the real-catch criterion stays open. See `docs/field-note-prs.md`.
 
 ## 0.41.0 — 2026-11-30
 

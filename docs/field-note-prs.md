@@ -76,3 +76,32 @@ part of that; the slowest case is the largest repository (pytest).
 - No PR in the sample was authored by a coding agent; these are human PRs.
 - The sample is merged PRs, so the two findings are presumed legitimate. A
   defect rate needs agent-authored or rejected PRs.
+
+
+## Agent-authored sample (Week 3)
+
+Six merged PRs with a Claude or Codex co-author trailer, found through the
+commit search API and filtered to those that touch both tests and source. Each
+PR was reconstructed at its merge base and checked with the same default set
+minus `tests.pass`.
+
+Result: **6 pass, 0 findings.** No agent-authored PR in this sample deleted or
+weakened a test. This is a null result, not a success claim; S7 stays open.
+
+The first pass did produce one finding: a `print()` in `native_e2e/publish.py`,
+an entry-point module for a CI harness. Debug prints are a different job from
+test tampering, so `quality.no_debug_prints` left the default check. For
+contracts that keep it, the exclusion list now also covers `bin/`, `cmd/`,
+`cli/`, `commands/`, `entrypoints/`, and common entry-point names.
+
+## JavaScript
+
+The JavaScript sample did not yield qualifying merged PRs in the first pass, so
+the JS path is covered by fixtures instead:
+
+- a JS repository is detected as `npm test`, not `python -m unittest`;
+- `tests.integrity` counts `test()` / `it()` / `specify()` blocks and
+  `expect()` / `assert()` calls lexically, so a removed JS test is found even
+  when the remaining suite stays green;
+- the golden test asserts exactly that: `npm test` exits 0, and the check
+  fails with `removed 1 test(s)`.
