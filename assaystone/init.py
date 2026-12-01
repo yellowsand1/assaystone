@@ -98,9 +98,54 @@ def _detect_test_command(root: Path) -> tuple[list[str], bool]:
     return [], False
 
 
+PROTECTED_DIR_NAMES = frozenset(
+    {"tests", "test", "testing", "spec", "__tests__", "e2e"}
+)
+_WALK_IGNORE = frozenset(
+    {
+        ".git",
+        "node_modules",
+        ".venv",
+        "venv",
+        "__pycache__",
+        "dist",
+        "build",
+        "target",
+        "vendor",
+        ".next",
+        ".nuxt",
+        "coverage",
+    }
+)
+MAX_PROTECTED_DIRS = 50
+MAX_PROTECTED_DEPTH = 6
+
+
 def _detect_protected(root: Path) -> list[str]:
-    names = ("tests", "test", "spec", "__tests__", "src/test")
-    return [f"{name}/" for name in names if (root / name).exists()]
+    """Every test directory, including monorepo packages.
+
+    A root-only scan misses ``packages/app/tests``; a deleted nested test is
+    then invisible. Walk with pruning so node_modules and virtualenvs are never
+    descended into.
+    """
+    import os
+
+    found: list[str] = []
+    root = Path(root)
+    for current, dirnames, _ in os.walk(root):
+        depth = len(Path(current).relative_to(root).parts)
+        dirnames[:] = sorted(
+            name for name in dirnames if name not in _WALK_IGNORE
+        )
+        if depth >= MAX_PROTECTED_DEPTH:
+            dirnames[:] = []
+        relative = Path(current).relative_to(root)
+        if relative.parts and relative.name in PROTECTED_DIR_NAMES:
+            found.append(relative.as_posix() + "/")
+            dirnames[:] = []  # do not walk inside a test tree
+            if len(found) >= MAX_PROTECTED_DIRS:
+                break
+    return sorted(found)
 
 
 def _detect_forbidden(root: Path) -> list[str]:
