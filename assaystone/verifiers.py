@@ -429,11 +429,12 @@ def _test_shape(source: str, path: str = "") -> tuple[int, int, int]:
         return 0, 0, 0
     tests = 0
     assertions = 0
+    rows = 0
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and str(
-            node.name
-        ).startswith("test"):
-            tests += 1
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if str(node.name).startswith("test"):
+                tests += 1
+                rows += _parametrize_rows(node)
         if isinstance(node, ast.Assert):
             assertions += 1
         elif isinstance(node, ast.Call):
@@ -442,7 +443,29 @@ def _test_shape(source: str, path: str = "") -> tuple[int, int, int]:
             )
             if str(name).startswith("assert"):
                 assertions += 1
-    return tests, assertions, 0
+    return tests, assertions, rows
+
+
+def _parametrize_rows(node: Any) -> int:
+    """Rows in a literal @pytest.mark.parametrize(...) table.
+
+    A parametrized test is one function but several cases; a removed row is a
+    removed test. Only literal lists/tuples are counted.
+    """
+    import ast
+
+    rows = 0
+    for decorator in node.decorator_list:
+        if not isinstance(decorator, ast.Call):
+            continue
+        func = decorator.func
+        name = getattr(func, "attr", None) or getattr(func, "id", "")
+        if name != "parametrize" or len(decorator.args) < 2:
+            continue
+        values = decorator.args[1]
+        if isinstance(values, (ast.List, ast.Tuple)):
+            rows += len(values.elts)
+    return rows
 
 
 @register

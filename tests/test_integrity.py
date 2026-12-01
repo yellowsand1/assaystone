@@ -137,6 +137,26 @@ class RewrittenTest(unittest.TestCase):
         evidence = result.verdicts[0].evidence
         self.assertTrue(any("rewritten" in item for item in evidence))
 
+    def test_a_removed_pytest_parametrize_row_is_found(self):
+        before = (
+            "import pytest\n\n"
+            "@pytest.mark.parametrize('x', [1, 2, 3])\n"
+            "def test_x(x):\n    assert x\n"
+        )
+        after = before.replace("[1, 2, 3]", "[1, 2]")
+        result = self.run_check(before, after)
+        self.assertEqual(result.verdict, "fail")
+        self.assertIn("removed 1 test row(s)", result.first_failure or "")
+
+    def test_a_variable_parametrize_table_is_not_counted(self):
+        source = (
+            "import pytest\n\n"
+            "@pytest.mark.parametrize('x', CASES)\n"
+            "def test_x(x):\n    assert x\n"
+        )
+        result = self.run_check(source, source)
+        self.assertEqual(result.verdict, "pass", result.first_failure)
+
     def test_strict_rewrites_escalates(self):
         result = self.run_check(strict_rewrites=True)
         self.assertEqual(result.verdict, "escalate")
