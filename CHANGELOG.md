@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+No changes yet.
+
+## 0.44.0 — 2026-11-30
+
 - **A `test.each` table is a set of tests.** Removing a row from
   `test.each([...])` / `it.each([...])` kept the block count unchanged, so a
   table-driven test could lose a case silently. The JS/TS shape now counts the
