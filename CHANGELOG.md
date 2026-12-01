@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+No changes yet.
+
+## 0.43.0 — 2026-11-30
+
 - **Monorepo test directories are protected.** `tests.integrity` used to scan
   only the repository root, so `packages/app/tests/test_x.py` could be deleted
   without a finding. The default contract now walks the repository (pruning
