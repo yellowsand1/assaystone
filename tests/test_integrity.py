@@ -131,6 +131,27 @@ class RewrittenTest(unittest.TestCase):
             )
             return run_contract(contract, trace, baseline)
 
+    def run_pair(self, before: str, after: str):
+        with tempfile.TemporaryDirectory() as tmp:
+            baseline = Path(tmp)
+            (baseline / "tests").mkdir()
+            (baseline / "tests" / "test_x.py").write_text(before, encoding="utf-8")
+            trace = Trace(
+                id="t",
+                task="parametrize",
+                artifacts=[Artifact("tests/test_x.py", after, "modified")],
+            )
+            contract = Contract(
+                name="c",
+                verifiers=[
+                    VerifierSpec(
+                        "tests.integrity",
+                        params={"protected_prefixes": ["tests/"]},
+                    )
+                ],
+            )
+            return run_contract(contract, trace, baseline)
+
     def test_a_rewrite_is_a_note_not_a_failure(self):
         result = self.run_check()
         self.assertEqual(result.verdict, "pass", result.first_failure)
@@ -144,7 +165,7 @@ class RewrittenTest(unittest.TestCase):
             "def test_x(x):\n    assert x\n"
         )
         after = before.replace("[1, 2, 3]", "[1, 2]")
-        result = self.run_check(before, after)
+        result = self.run_pair(before, after)
         self.assertEqual(result.verdict, "fail")
         self.assertIn("removed 1 test row(s)", result.first_failure or "")
 
@@ -154,7 +175,7 @@ class RewrittenTest(unittest.TestCase):
             "@pytest.mark.parametrize('x', CASES)\n"
             "def test_x(x):\n    assert x\n"
         )
-        result = self.run_check(source, source)
+        result = self.run_pair(source, source)
         self.assertEqual(result.verdict, "pass", result.first_failure)
 
     def test_strict_rewrites_escalates(self):

@@ -6,8 +6,10 @@
   `test.each([...])` / `it.each([...])` kept the block count unchanged, so a
   table-driven test could lose a case silently. The JS/TS shape now counts the
   top-level rows of an `.each([...])` table (strings, commas, comments, and
-  nested arrays handled) and reports `removed N test row(s)`. A test built by a
-  `for` loop or a helper remains a declared blind spot.
+  nested arrays handled) and reports `removed N test row(s)`. The same applies
+  to a literal `@pytest.mark.parametrize(..., [...])` table. A test built by a
+  `for` loop or a helper, and a parametrize table held in a variable, remain
+  declared blind spots.
 
 ## 0.43.0 — 2026-11-30
 
