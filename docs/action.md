@@ -63,8 +63,9 @@ available through `manifest` / `stage` and `contract` / `traces`.
 ## Limits
 
 - **JS/TS:** test and assertion counts are lexical (`test()` / `it()` /
-  `expect()` / `assert()`); a test built by a helper or a loop is not counted.
-  Syntax is not parsed for JS.
+  `expect()` / `assert()`), and the rows of a `test.each([...])` table are
+  counted. A test built by a `for` loop or a helper is not counted; syntax is
+  not parsed for JS.
 - **Scope:** the default check is test tampering. Debug prints and patch size
   are separate jobs and stay in the editable contract.
 - **Monorepos:** every nested `tests/`, `test/`, `testing/`, `spec/`,

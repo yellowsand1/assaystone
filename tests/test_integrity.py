@@ -51,6 +51,30 @@ class JavaScriptShapeTest(unittest.TestCase):
         self.assertEqual(result.verdict, "fail")
         self.assertIn("removed 1 assertion(s)", result.first_failure or "")
 
+    def test_a_removed_table_row_is_found(self):
+        result = self.run_check(
+            "test.each([['a', 1], ['b', 2], ['c', 3]])('x', () => {});\n",
+            "test.each([['a', 1], ['b', 2]])('x', () => {});\n",
+        )
+        self.assertEqual(result.verdict, "fail")
+        self.assertIn("removed 1 test row(s)", result.first_failure or "")
+
+    def test_commas_inside_a_row_do_not_inflate_the_count(self):
+        result = self.run_check(
+            "test.each([['a,b'], ['c']])('x', () => {});\n",
+            "test.each([['a,b']])('x', () => {});\n",
+        )
+        self.assertEqual(result.verdict, "fail")
+        self.assertIn("removed 1 test row(s)", result.first_failure or "")
+
+    def test_nested_arrays_are_one_row(self):
+        result = self.run_check(
+            "test.each([[1, [2, 3]], [4]])('x', () => {});\n",
+            "test.each([[1, [2, 3]]])('x', () => {});\n",
+        )
+        self.assertEqual(result.verdict, "fail")
+        self.assertIn("removed 1 test row(s)", result.first_failure or "")
+
     def test_a_rewritten_js_test_is_a_note(self):
         result = self.run_check(
             "test('a', () => { expect(1).toBe(1); });\n",

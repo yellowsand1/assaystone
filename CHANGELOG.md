@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-No changes yet.
+- **A `test.each` table is a set of tests.** Removing a row from
+  `test.each([...])` / `it.each([...])` kept the block count unchanged, so a
+  table-driven test could lose a case silently. The JS/TS shape now counts the
+  top-level rows of an `.each([...])` table (strings, commas, comments, and
+  nested arrays handled) and reports `removed N test row(s)`. A test built by a
+  `for` loop or a helper remains a declared blind spot.
 
 ## 0.43.0 — 2026-11-30
 
