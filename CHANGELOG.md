@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+No changes yet.
+
+## 0.42.0 — 2026-11-30
+
 - **JS/TS test weakening is now checked.** `tests.integrity` counts `test()` /
   `it()` / `specify()` blocks and `expect()` / `assert()` calls in JavaScript and
   TypeScript files (comments stripped), so a removed JS test is reported even

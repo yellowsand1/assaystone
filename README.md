@@ -121,7 +121,7 @@ steps:
   - uses: actions/checkout@v4
     with:
       fetch-depth: 0
-  - uses: yellowsand1/assaystone@v0.41.0
+  - uses: yellowsand1/assaystone@v0.42.0
 ```
 
 No inputs. The Action resolves the PR base, uses the discovered or default
@@ -238,7 +238,7 @@ delete the rest.
 
 ```bash
 uvx assaystone --version        # no install, throwaway environment
-pip install assaystone==0.41.0  # the published release
+pip install assaystone==0.42.0  # the published release
 ```
 
 Python 3.10+.
@@ -290,7 +290,7 @@ The direction, the ten laws, the non-goals, and the kill criteria are in
 
 ## Status
 
-`v0.41.0` — alpha. The kernel is stable; the surface is deliberately small:
+`v0.42.0` — alpha. The kernel is stable; the surface is deliberately small:
 `audit`, `check`, `certificate`, `prove`, `hook`. Everything else lives under
 `assaystone lab` and is frozen — no new features, deletion allowed. Old top-level
 names still resolve as aliases so existing CI does not break.
